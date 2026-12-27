@@ -83,10 +83,18 @@
 
 (require-package 'default-text-scale)
 (add-hook 'after-init-hook 'default-text-scale-mode)
-;; Unbind mouse bindings for text-scale-mode
-(dolist (bind '("C-<wheel-down>" "C-<wheel-up>" "C-<mouse-4>" "C-<mouse-5>"))
-  (define-key global-map (kbd bind) nil))
 
+(defun sanityinc/wheel-text-scale-decrease ()
+  "Keep the font height positive when the wheel sends repeated events."
+  (interactive)
+  (when (> (face-attribute 'default :height) default-text-scale-amount)
+    (default-text-scale-decrease)))
+
+(with-eval-after-load 'default-text-scale
+  (dolist (key '([C-wheel-up] [C-mouse-4]))
+    (define-key default-text-scale-mode-map key #'default-text-scale-increase))
+  (dolist (key '([C-wheel-down] [C-mouse-5]))
+    (define-key default-text-scale-mode-map key #'sanityinc/wheel-text-scale-decrease)))
 
 
 (require-package 'disable-mouse)
